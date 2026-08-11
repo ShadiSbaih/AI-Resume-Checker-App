@@ -226,4 +226,4 @@ router.get(
     })
 );
 
-module.exports = dashboardRouter;
+module.exports = router;

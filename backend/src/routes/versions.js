@@ -64,3 +64,5 @@ router.get(
         res.json({ versions: items, totals });
     })
 );
+
+module.exports = router;
