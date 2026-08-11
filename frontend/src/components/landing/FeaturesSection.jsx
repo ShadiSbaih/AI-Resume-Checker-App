@@ -58,7 +58,7 @@ const FEATURES = [
   // {
   //   icon: Zap,
   //   title: "Instant AI Feedback",
-  //   desc: "Sub-15 second analysis powered by Gemini with structured output.",
+  //   desc: "Sub-15 second analysis powered by Groq with structured output.",
   //   preview: <SpeedPreview />,
   // },
 ];
@@ -444,7 +444,7 @@ function SpeedPreview() {
           avg. analysis time
           <br />
           <span className="text-[var(--accent-strong)] font-semibold">
-            Gemini · structured output
+            Groq · structured output
           </span>
         </div>
       </div>

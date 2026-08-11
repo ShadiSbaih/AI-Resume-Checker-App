@@ -14,7 +14,7 @@ const { diffText, summarize } = require("../services/diffService");
 
 const { analyzeLimiter } = require("../middleware/rateLimit");
 const Analysis = require("../models/Analysis");
-const { analyzeResume } = require("../services/geminiService");
+const { analyzeResume } = require("../services/groqService");
 
 const { extractText } = require("../services/pdfService");
 const { parseResume: parseStructured } = require("../services/structuredParser");
@@ -300,7 +300,7 @@ router.post(
 
     // Safety net: pre-build a structured copy from the base version with the
     // chosen bullets swapped in, so V2 never lands with empty sections even if
-    // Gemini's re-parse fails.
+    // Groq's re-parse fails.
     const patchedFromBase = patchBulletsInSections(
       baseVersion.parsedSections,
       selected

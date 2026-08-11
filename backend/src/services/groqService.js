@@ -1,15 +1,12 @@
-const { GoogleGenAI, Type } = require("@google/genai");
+const Type = { OBJECT: "object", ARRAY: "array", STRING: "string", NUMBER: "number" };
 const { z } = require("zod");
 
 const env = require("../config/env");
 const ApiError = require("../utils/ApiError");
-
-const ai = env.geminiApiKey
-  ? new GoogleGenAI({ apiKey: env.geminiApiKey })
-  : null;
+const { createJsonCompletion } = require("./groqClient");
 
 const responseSchema = {
-  type: Type.OBJECT,
+    type: "object",
   required: [
     "atsScore",
     "scoreBreakdown",
@@ -23,59 +20,59 @@ const responseSchema = {
   properties: {
     atsScore: { type: Type.NUMBER, description: "ATS-readiness score from 0 to 100" },
     scoreBreakdown: {
-      type: Type.OBJECT,
+      type: "object",
       required: ["keywords", "formatting", "impact", "clarity"],
       properties: {
-        keywords: { type: Type.NUMBER, description: "0-25" },
-        formatting: { type: Type.NUMBER, description: "0-25" },
-        impact: { type: Type.NUMBER, description: "0-25" },
-        clarity: { type: Type.NUMBER, description: "0-25" },
+        keywords: { type: "number", description: "0-25" },
+        formatting: { type: "number", description: "0-25" },
+        impact: { type: "number", description: "0-25" },
+        clarity: { type: "number", description: "0-25" },
       },
     },
     issues: {
-      type: Type.ARRAY,
+      type: "array",
       description: "Exactly 5 prioritized issues",
       items: {
-        type: Type.OBJECT,
+        type: "object",
         required: ["title", "severity", "explanation", "fix"],
         properties: {
-          title: { type: Type.STRING },
-          severity: { type: Type.STRING, enum: ["low", "medium", "high"] },
-          explanation: { type: Type.STRING },
-          fix: { type: Type.STRING },
+          title: { type: "string" },
+          severity: { type: "string", enum: ["low", "medium", "high"] },
+          explanation: { type: "string" },
+          fix: { type: "string" },
         },
       },
     },
     strengths: {
-      type: Type.ARRAY,
+      type: "array",
       description: "Exactly 5 strengths",
       items: {
-        type: Type.OBJECT,
+        type: "object",
         required: ["title", "evidence"],
         properties: {
-          title: { type: Type.STRING },
-          evidence: { type: Type.STRING },
+          title: { type: "string" },
+          evidence: { type: "string" },
         },
       },
     },
     bulletRewrites: {
-      type: Type.ARRAY,
+      type: "array",
       description: "5-10 weak bullets rewritten to be stronger and ATS-friendly",
       items: {
-        type: Type.OBJECT,
+        type: "object",
         required: ["section", "original", "rewritten", "rationale"],
         properties: {
-          section: { type: Type.STRING },
-          original: { type: Type.STRING },
-          rewritten: { type: Type.STRING },
-          rationale: { type: Type.STRING },
+          section: { type: "string" },
+          original: { type: "string" },
+          rewritten: { type: "string" },
+          rationale: { type: "string" },
         },
       },
     },
-    keywordsPresent: { type: Type.ARRAY, items: { type: Type.STRING } },
-    keywordsMissing: { type: Type.ARRAY, items: { type: Type.STRING } },
+    keywordsPresent: { type: "array", items: { type: "string" } },
+    keywordsMissing: { type: "array", items: { type: "string" } },
     summary: {
-      type: Type.STRING,
+      type: "string",
       description: "One short paragraph overall verdict",
     },
   },
@@ -128,6 +125,7 @@ function buildPrompt({ rawText, targetRole }) {
     "Rewrites must preserve the original meaning. Each rewrite needs a one-line rationale.",
     "Identify keywords clearly present and notable keywords missing for the apparent target role.",
     "Be specific and evidence-based - cite phrasing from the resume in explanations.",
+    "Return only one valid JSON object. Do not wrap it in markdown or add commentary.",
     "",
     "RESUME TEXT:",
     "----------",
@@ -136,47 +134,21 @@ function buildPrompt({ rawText, targetRole }) {
   ].join("\n");
 }
 
-async function callGemini(prompt) {
-  const result = await ai.models.generateContent({
-    model: env.geminiModel,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      responseMimeType: "application/json",
-      responseSchema,
-      temperature: 0.4,
-    },
-  });
-
-  const text =
-    typeof result.text === "function" ? result.text() : result.text;
-  if (!text) throw new Error("Empty response from Gemini");
-
-  return {
-    text,
-    usage: result.usageMetadata || {},
-  };
-}
-
 async function analyzeResume({ rawText, targetRole }) {
-  if (!ai) {
-    throw ApiError.internal(
-      "GEMINI_API_KEY is not configured on the server."
-    );
-  }
+  if (!env.groqApiKey) throw ApiError.internal("GROQ_API_KEY is not configured on the server.");
 
   const prompt = buildPrompt({ rawText, targetRole });
 
   let lastErr;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const { text, usage } = await callGemini(prompt);
-      const parsed = JSON.parse(text);
+      const { parsed, usage } = await createJsonCompletion({ prompt, temperature: 0.4 });
       const validated = analysisValidator.parse(parsed);
       return {
         analysis: validated,
-        model: env.geminiModel,
-        promptTokens: usage.promptTokenCount,
-        responseTokens: usage.candidatesTokenCount,
+        model: env.groqModel,
+        promptTokens: usage.prompt_tokens || 0,
+        responseTokens: usage.completion_tokens || 0,
       };
     } catch (err) {
       lastErr = err;
@@ -184,7 +156,7 @@ async function analyzeResume({ rawText, targetRole }) {
     }
   }
   throw ApiError.internal(
-    `Gemini analysis failed: ${lastErr?.message || "unknown error"}`
+    `Groq analysis failed: ${lastErr?.message || "unknown error"}`
   );
 }
 

@@ -165,7 +165,7 @@ const STEPS = [
     n: "02",
     icon: Cpu,
     title: "AI analyzes & roasts",
-    desc: "Gemini scores against ATS rubrics, surfaces 5 issues + 5 strengths, and drafts rewrites.",
+    desc: "Groq scores against ATS rubrics, surfaces 5 issues + 5 strengths, and drafts rewrites.",
     Visual: AnalyzeVisual,
   },
   {

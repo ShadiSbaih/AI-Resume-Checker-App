@@ -7,7 +7,7 @@ An AI-powered resume optimization platform that provides ATS scoring, intelligen
 ## Features
 
 *   **ATS Score Breakdown** — Get a detailed compatibility score with keyword analysis and gaps
-*   **Intelligent Rewrites** — AI-powered bullet point improvements powered by Google Gemini
+*   **Intelligent Rewrites** — AI-powered bullet point improvements powered by Groq
 *   **Version History** — Track every revision, compare diffs, and revert to previous versions
 *   **Resume Management** — Upload, organize, and manage multiple resumes
 *   **Export to PDF** — Generate polished PDF exports of your optimized resumes
@@ -37,7 +37,7 @@ Version restore is not currently implemented; users can compare versions and cre
 
 *   **Node.js** (>= 20) + **Express 5**
 *   **MongoDB** + **Mongoose 9** — Database & ODM
-*   **Google Gemini API** (`@google/genai`) — AI analysis & rewrites
+*   **Groq API** (`groq-sdk`) — AI analysis & rewrites
 *   **JWT** + **bcrypt** — Authentication & password hashing
 *   **Zod 4** — Schema validation
 *   **multer** — PDF file uploads
@@ -57,7 +57,7 @@ AI Resume Checker App/
 │   │   ├── middleware/      # auth, error, upload, validation, rate limit
 │   │   ├── models/          # Mongoose schemas (User, Resume, Analysis, etc.)
 │   │   ├── routes/          # REST API endpoints
-│   │   ├── services/        # Business logic (Gemini, PDF, diff, parser)
+│   │   ├── services/        # Business logic (Groq, PDF, diff, parser)
 │   │   ├── utils/           # Helpers (ApiError, asyncHandler, jwt)
 │   │   └── server.js        # Express app entry point
 │   ├── .env
@@ -88,7 +88,7 @@ AI Resume Checker App/
 *   **Node.js** >= 20
 *   **npm** (or yarn/pnpm)
 *   **MongoDB** instance (local or Atlas)
-*   **Google Gemini API Key** — Get one at [Google AI Studio](https://aistudio.google.com/)
+*   **Groq API Key** — Get one at [Groq Console](https://console.groq.com/keys)
 
 ---
 
@@ -105,8 +105,8 @@ Create a `backend/.env` file with the following:
 | `JWT_EXPIRES_IN` | JWT token expiration | `7d` |
 | `COOKIE_NAME` | HTTP-only cookie name | `arr_token` |
 | `CLIENT_ORIGIN` | Allowed CORS origins (comma-separated) | `http://localhost:5173` |
-| `GEMINI_API_KEY` | Google Gemini API key | _(your API key)_ |
-| `GEMINI_MODEL` | Gemini model name | `gemini-2.5-flash` |
+| `GROQ_API_KEY` | Groq API key | _(your API key)_ |
+| `GROQ_MODEL` | Groq model name | `llama-3.3-70b-versatile` |
 
 ---
 
@@ -126,7 +126,7 @@ npm install
 
 ### 2\. Configure environment
 
-Copy/rename `.env` in `backend/` and fill in your credentials (especially `GEMINI_API_KEY` and `MONGO_URI`).
+Copy/rename `.env` in `backend/` and fill in your credentials (especially `GROQ_API_KEY` and `MONGO_URI`).
 
 ### 3\. Start the development servers
 

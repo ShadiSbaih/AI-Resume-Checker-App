@@ -1,10 +1,9 @@
-const { GoogleGenAI, Type } = require("@google/genai");
+const Type = { OBJECT: "object", ARRAY: "array", STRING: "string" };
 const { z } = require("zod");
 
 const env = require("../config/env");
 const ApiError = require("../utils/ApiError");
-
-const ai = env.geminiApiKey ? new GoogleGenAI({ apiKey: env.geminiApiKey }) : null;
+const { createJsonCompletion } = require("./groqClient");
 
 const linkSchema = {
   type: Type.OBJECT,
@@ -177,6 +176,7 @@ function buildPrompt(rawText) {
     "- Do not invent or paraphrase - extract verbatim where possible.",
     "- Each experience bullet should read as a complete sentence.",
     "- Preserve original date formats (e.g. 'Jan 2022 - Dec 2023').",
+    "- Return only one valid JSON object. Do not wrap it in markdown or add commentary.",
     "",
     "RESUME TEXT:",
     "----------",
@@ -198,9 +198,9 @@ const EMPTY = {
 
 async function parseResume(rawText) {
   if (!rawText?.trim()) return EMPTY;
-  if (!ai) {
+  if (!env.groqApiKey) {
     throw ApiError.internal(
-      "Resume parsing is unavailable because GEMINI_API_KEY is not configured."
+      "Resume parsing is unavailable because GROQ_API_KEY is not configured."
     );
   }
 
@@ -208,19 +208,7 @@ async function parseResume(rawText) {
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const result = await ai.models.generateContent({
-        model: env.geminiModel,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          responseMimeType: "application/json",
-          responseSchema,
-          temperature: 0.1,
-        },
-      });
-
-      const text = typeof result.text === "function" ? result.text() : result.text;
-      if (!text) throw new Error("Empty response");
-      const parsed = JSON.parse(text);
+      const { parsed } = await createJsonCompletion({ prompt, temperature: 0.1 });
       return validator.parse(parsed);
     } catch (err) {
       if (attempt === 2) {
