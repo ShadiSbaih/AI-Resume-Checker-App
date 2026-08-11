@@ -2,6 +2,7 @@ const { GoogleGenAI, Type } = require("@google/genai");
 const { z } = require("zod");
 
 const env = require("../config/env");
+const ApiError = require("../utils/ApiError");
 
 const ai = env.geminiApiKey ? new GoogleGenAI({ apiKey: env.geminiApiKey }) : null;
 
@@ -196,7 +197,12 @@ const EMPTY = {
 };
 
 async function parseResume(rawText) {
-  if (!ai || !rawText?.trim()) return EMPTY;
+  if (!rawText?.trim()) return EMPTY;
+  if (!ai) {
+    throw ApiError.internal(
+      "Resume parsing is unavailable because GEMINI_API_KEY is not configured."
+    );
+  }
 
   const prompt = buildPrompt(rawText);
 

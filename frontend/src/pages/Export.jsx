@@ -12,11 +12,14 @@ import { VersionSwitcher } from "@/components/resume/VersionSwitcher";
 import { ResumeDocument } from "@/components/export/ResumeDocument";
 import { useResume, useFullVersion } from "@/hooks/useResumes";
 import { useAuth } from "@/context/AuthContext";
+import { resumesApi } from "@/api/resumes";
+import { useToast } from "@/context/UIContext";
 
 export default function Export() {
   const { id } = useParams();
   const nav = useNavigate();
   const { user } = useAuth();
+  const toast = useToast();
 
   const { data, isLoading, error } = useResume(id);
   const resume = data?.resume;
@@ -41,6 +44,13 @@ export default function Export() {
     const base = (resume?.title || "resume").replace(/[^a-z0-9\-_ ]/gi, "").trim().replace(/\s+/g, "_");
     return `${base}_${version?.label || "V1"}.pdf`;
   }, [resume?.title, version?.label]);
+
+  function recordExport() {
+    if (!activeVersionId) return;
+    resumesApi.recordExport(id, activeVersionId).catch((err) => {
+      toast.error("Download succeeded, but export tracking failed", err?.message);
+    });
+  }
 
   if (isLoading) {
     return (
@@ -100,7 +110,12 @@ export default function Export() {
                 fileName={fileName}
               >
                 {({ loading }) => (
-                  <Button variant="accent" size="md" disabled={loading}>
+                  <Button
+                    variant="accent"
+                    size="md"
+                    disabled={loading}
+                    onClick={recordExport}
+                  >
                     {loading ? (
                       <>
                         <Loader2 size={14} className="animate-spin" /> Preparing…

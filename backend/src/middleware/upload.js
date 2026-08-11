@@ -24,6 +24,10 @@ const uploadPdf = (field = "file") => (req, res, next) => {
     }
     if (err) return next(err);
     if (!req.file) return next(ApiError.badRequest("No file uploaded"));
+    const signature = req.file.buffer.subarray(0, 5).toString("ascii");
+    if (signature !== "%PDF-") {
+      return next(ApiError.badRequest("Uploaded file is not a valid PDF"));
+    }
     next();
   });
 };

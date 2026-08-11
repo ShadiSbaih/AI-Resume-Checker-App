@@ -22,13 +22,14 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-function deltaIcon(delta) {
-  if (delta > 0) return TrendingUp;
-  if (delta < 0) return TrendingDown;
-  return Minus;
+function DeltaIcon({ delta, size, strokeWidth }) {
+  if (delta > 0) return <TrendingUp size={size} strokeWidth={strokeWidth} />;
+  if (delta < 0) return <TrendingDown size={size} strokeWidth={strokeWidth} />;
+  return <Minus size={size} strokeWidth={strokeWidth} />;
 }
 
 function tierFor(score) {
+  if (score == null) return { label: "Not analyzed", next: null };
   if (score >= 85) return { label: "Excellent", next: null };
   if (score >= 70) return { label: "Strong", next: { label: "Excellent", at: 85 } };
   if (score >= 55) return { label: "Fair", next: { label: "Strong", at: 70 } };
@@ -38,7 +39,6 @@ function tierFor(score) {
 function VersionPill({ version, delta, isLatest }) {
   const isUpload = (version.title || "").toLowerCase().includes("upload");
   const Icon = isUpload ? FileText : PenLine;
-  const DeltaIcon = deltaIcon(delta);
 
   return (
     <motion.div
@@ -68,7 +68,7 @@ function VersionPill({ version, delta, isLatest }) {
 
       <div className="flex items-baseline gap-1">
         <span className="font-display tabular text-[34px] font-semibold leading-none tracking-tight">
-          {version.score}
+          {version.score ?? "—"}
         </span>
         <span className="text-[11px] text-[var(--ink-muted)]">/100</span>
       </div>
@@ -87,7 +87,7 @@ function VersionPill({ version, delta, isLatest }) {
             isLatest && delta > 0 && "bg-white text-[var(--success)]"
           )}
         >
-          <DeltaIcon size={10} strokeWidth={2.5} />
+          <DeltaIcon delta={delta} size={10} strokeWidth={2.5} />
           {delta > 0 ? "+" : ""}
           {delta} pts
         </div>
@@ -198,8 +198,10 @@ export function VersionStack({ versions, resumeId, resumeTitle }) {
   const visible = versions.slice(-3);
   const latest = visible[visible.length - 1];
   const first = visible[0];
-  const totalDelta = (latest?.score || 0) - (first?.score || 0);
-  const TotalDeltaIcon = deltaIcon(totalDelta);
+  const totalDelta =
+    latest?.score != null && first?.score != null
+      ? latest.score - first.score
+      : null;
 
   return (
     <Card className="h-full flex flex-col">
@@ -268,9 +270,10 @@ export function VersionStack({ versions, resumeId, resumeTitle }) {
                 totalDelta === 0 && "bg-[var(--surface-2)] text-[var(--ink-muted)]"
               )}
             >
-              <TotalDeltaIcon size={12} strokeWidth={2.5} />
-              {totalDelta > 0 ? "+" : ""}
-              {totalDelta} pts overall
+              <DeltaIcon delta={totalDelta} size={12} strokeWidth={2.5} />
+              {totalDelta == null
+                ? "No comparable scores"
+                : `${totalDelta > 0 ? "+" : ""}${totalDelta} pts overall`}
             </div>
           </div>
 

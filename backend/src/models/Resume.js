@@ -15,6 +15,7 @@ const resumeSchema = new mongoose.Schema(
       default: null,
     },
     latestVersionNumber: { type: Number, default: 0 },
+    exportCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

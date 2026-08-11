@@ -21,6 +21,10 @@ router.get(
             }),
             Analysis.countDocuments({ userId }),
         ]);
+        const exportCount = resumes.reduce(
+            (sum, resume) => sum + (resume.exportCount || 0),
+            0
+        );
 
         const latestResumeMeta = resumes[0] || null;
 
@@ -85,7 +89,7 @@ router.get(
                             : v.sourceType === "rewrite"
                                 ? "Rewrite pass"
                                 : v.label,
-                    score: v.score ?? 0,
+                    score: v.score,
                     delta,
                 };
             });
@@ -93,7 +97,10 @@ router.get(
 
 
         // KPIs derived from history
-        const allAnalyses = await Analysis.find({ userId })
+        const allAnalyses = await Analysis.find({
+            userId,
+            ...(latestResumeMeta ? { resumeId: latestResumeMeta._id } : {}),
+        })
             .select("atsScore keywordsPresent keywordsMissing issues createdAt resumeId")
             .sort({ createdAt: 1 })
             .lean();
@@ -214,7 +221,7 @@ router.get(
                 resumes: resumes.length,
                 rewrites: rewriteCount,
                 analyses: analysisCount,
-                exports: 0,
+                exports: exportCount,
             },
             latestResume,
             scoreSeries,

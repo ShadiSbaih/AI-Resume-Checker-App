@@ -17,6 +17,8 @@ An AI-powered resume optimization platform that provides ATS scoring, intelligen
 
 ---
 
+Version restore is not currently implemented; users can compare versions and create new rewrite versions.
+
 ## Tech Stack
 
 ### Frontend
@@ -172,9 +174,10 @@ All routes are prefixed with `/api`.
 | Method | Route | Description |
 | --- | --- | --- |
 | `GET` | `/resumes` | List user's resumes |
-| `POST` | `/resumes/upload` | Upload + parse a PDF resume |
-| `GET` | `/resumes/:id` | Get resume + latest analysis |
-| `PATCH` | `/resumes/:id` | Update resume metadata/content |
+| `POST` | `/resumes` | Upload + parse a PDF resume |
+| `GET` | `/resumes/:id` | Get resume and its versions |
+| `GET` | `/resumes/:id/versions/:versionId` | Get a complete version |
+| `POST` | `/resumes/:id/export` | Record a client-side PDF export |
 | `DELETE` | `/resumes/:id` | Delete a resume |
 
 ### Analysis / AI
@@ -183,21 +186,21 @@ All routes are prefixed with `/api`.
 | --- | --- | --- |
 | `POST` | `/resumes/:id/analyze` | Run ATS + content analysis |
 | `POST` | `/resumes/:id/rewrite` | AI rewrite for a bullet/section |
+| `GET` | `/resumes/:id/analyses` | List analyses for a resume |
+| `GET` | `/resumes/:id/versions/:versionId/analysis` | Get latest analysis for a version |
+| `GET` | `/resumes/:id/diff` | Compare two versions |
 
 ### Versions
 
 | Method | Route | Description |
 | --- | --- | --- |
-| `GET` | `/resumes/:id/versions` | List all versions |
-| `GET` | `/resumes/:id/versions/:vId` | Get specific version |
-| `POST` | `/resumes/:id/versions` | Create a new version (snapshot) |
-| `POST` | `/resumes/:id/versions/:vId/restore` | Restore version |
+| `GET` | `/versions` | List all versions across the user's resumes |
 
 ### Dashboard
 
 | Method | Route | Description |
 | --- | --- | --- |
-| `GET` | `/dashboard/summary` | Stats, score trends, recent activity |
+| `GET` | `/dashboard` | Stats, score trends, recent activity |
 | `GET` | `/insights` | Keyword gaps & improvement insights |
 | `GET` | `/history` | Full activity history |
 
@@ -219,14 +222,12 @@ All routes are prefixed with `/api`.
 | `/dashboard` | Dashboard | Stats, score evolution, activity |
 | `/resumes` | Resumes | Resume list + upload |
 | `/resumes/:id` | ResumeDetail | Full analysis, rewrites, sections |
-| `/resumes/:id/versions` | Versions | Version browser + diff viewer |
+| `/versions` | Versions | Version browser |
 | `/insights` | Insights | Keyword analysis & improvements |
 | `/history` | History | Full activity timeline |
-| `/export/:id` | Export | PDF export preview |
+| `/resumes/:id/export` | Export | PDF export preview |
 | `/settings` | Settings | Account & preferences |
 
 ---
 
-## License
-
-Private / Internal use.
+## Developed end-to-end by Shadi Sbaih .

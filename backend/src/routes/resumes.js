@@ -114,6 +114,26 @@ router.get(
   })
 );
 
+const exportBody = z.object({ versionId: objectIdSchema });
+
+router.post(
+  "/:id/export",
+  validate(idParam, "params"),
+  validate(exportBody),
+  asyncHandler(async (req, res) => {
+    const resume = await loadOwnedResume(req);
+    await loadVersion(resume._id, req.body.versionId);
+
+    const updated = await Resume.findOneAndUpdate(
+      { _id: resume._id, userId: req.user._id },
+      { $inc: { exportCount: 1 } },
+      { new: true, select: "exportCount" }
+    ).lean();
+
+    res.json({ exportCount: updated.exportCount });
+  })
+);
+
 router.delete(
   "/:id",
   validate(idParam, "params"),
@@ -289,7 +309,16 @@ router.post(
     const reparsed = await parseStructured(newRaw);
     const finalParsed = looksEmpty(reparsed) ? patchedFromBase : reparsed;
 
-    const nextNumber = resume.latestVersionNumber + 1;
+    // Reserve the next version number atomically. Concurrent rewrite requests
+    // may leave a gap if one later fails, but they cannot create duplicate
+    // version numbers.
+    const sequence = await Resume.findOneAndUpdate(
+      { _id: resume._id, userId: req.user._id },
+      { $inc: { latestVersionNumber: 1 } },
+      { new: true }
+    );
+    if (!sequence) throw ApiError.notFound("Resume not found");
+    const nextNumber = sequence.latestVersionNumber;
 
     const newVersion = await ResumeVersion.create({
       resumeId: resume._id,
@@ -301,9 +330,14 @@ router.post(
       parentVersionId: baseVersion._id,
     });
 
-    resume.latestVersionNumber = nextNumber;
-    resume.currentVersionId = newVersion._id;
-    await resume.save();
+    await Resume.updateOne(
+      {
+        _id: resume._id,
+        userId: req.user._id,
+        latestVersionNumber: nextNumber,
+      },
+      { $set: { currentVersionId: newVersion._id } }
+    );
 
     res.status(201).json({
       version: newVersion,

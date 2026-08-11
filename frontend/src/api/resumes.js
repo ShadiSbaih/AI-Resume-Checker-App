@@ -5,6 +5,10 @@ export const resumesApi = {
   get: (id) => apiClient.get(`/resumes/${id}`).then((r) => r.data),
   getVersion: (id, versionId) =>
     apiClient.get(`/resumes/${id}/versions/${versionId}`).then((r) => r.data),
+  recordExport: (id, versionId) =>
+    apiClient
+      .post(`/resumes/${id}/export`, { versionId })
+      .then((r) => r.data),
   upload: (file, title) => {
     const fd = new FormData();
     fd.append("file", file);
