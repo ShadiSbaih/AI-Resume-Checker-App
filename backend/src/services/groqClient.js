@@ -31,14 +31,21 @@ function parseJson(text) {
   }
 }
 
-async function createJsonCompletion({ prompt, temperature }) {
+async function createJsonCompletion({ prompt, system, temperature }) {
   if (!client) {
     throw new Error("GROQ_API_KEY is not configured on the server.");
   }
 
+  const messages = [];
+  const systemMsg =
+    system ||
+    "You are a helpful AI assistant that responds exclusively with valid JSON matching the requested structure. Return a single root JSON object containing the requested fields directly.";
+  messages.push({ role: "system", content: systemMsg });
+  messages.push({ role: "user", content: prompt });
+
   const response = await client.chat.completions.create({
     model: env.groqModel,
-    messages: [{ role: "user", content: prompt }],
+    messages,
     response_format: { type: "json_object" },
     temperature,
   });
@@ -51,5 +58,6 @@ async function createJsonCompletion({ prompt, temperature }) {
     usage: response.usage || {},
   };
 }
+
 
 module.exports = { client, createJsonCompletion };

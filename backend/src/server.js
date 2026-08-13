@@ -56,8 +56,6 @@ app.use("/api/insights", insightsRouter);
 app.use("/api/versions", versionsRouter);
 app.use("/api/history", historyRouter);
 
-
-
 app.use(notFound);
 app.use(errorHandler);
 

@@ -77,40 +77,92 @@ const responseSchema = {
     },
   },
 };
+function unwrapObject(parsed, keyToCheck) {
+  if (!parsed || typeof parsed !== "object") return parsed;
+  if (keyToCheck in parsed) return parsed;
+  for (const k of Object.keys(parsed)) {
+    if (parsed[k] && typeof parsed[k] === "object" && keyToCheck in parsed[k]) {
+      return parsed[k];
+    }
+  }
+  return parsed;
+}
+
+const issueItemSchema = z.preprocess(
+  (val) => {
+    if (typeof val === "string") {
+      return {
+        title: "Resume Issue",
+        severity: "medium",
+        explanation: val,
+        fix: "Revise to improve clarity, formatting, or ATS keyword match.",
+      };
+    }
+    return val;
+  },
+  z.object({
+    title: z.string().default("Resume Issue"),
+    severity: z.preprocess(
+      (val) => (typeof val === "string" ? val.toLowerCase() : val),
+      z.enum(["low", "medium", "high"]).catch("medium")
+    ),
+    explanation: z.string().default(""),
+    fix: z.string().default(""),
+  })
+);
+
+const strengthItemSchema = z.preprocess(
+  (val) => {
+    if (typeof val === "string") {
+      return {
+        title: "Key Strength",
+        evidence: val,
+      };
+    }
+    return val;
+  },
+  z.object({
+    title: z.string().default("Key Strength"),
+    evidence: z.string().default(""),
+  })
+);
+
+const bulletRewriteItemSchema = z.preprocess(
+  (val) => {
+    if (typeof val === "string") {
+      return {
+        section: "Experience",
+        original: "",
+        rewritten: val,
+        rationale: "Improved phrasing and impact.",
+      };
+    }
+    return val;
+  },
+  z.object({
+    section: z.string().default("Experience"),
+    original: z.string().default(""),
+    rewritten: z.string().default(""),
+    rationale: z.string().default(""),
+  })
+);
+
 const analysisValidator = z.object({
-  atsScore: z.number().min(0).max(100),
-  scoreBreakdown: z.object({
-    keywords: z.number().min(0).max(25),
-    formatting: z.number().min(0).max(25),
-    impact: z.number().min(0).max(25),
-    clarity: z.number().min(0).max(25),
-  }),
-  issues: z
-    .array(
-      z.object({
-        title: z.string(),
-        severity: z.enum(["low", "medium", "high"]),
-        explanation: z.string(),
-        fix: z.string(),
-      })
-    )
-    .min(1),
-  strengths: z
-    .array(z.object({ title: z.string(), evidence: z.string() }))
-    .min(1),
-  bulletRewrites: z
-    .array(
-      z.object({
-        section: z.string(),
-        original: z.string(),
-        rewritten: z.string(),
-        rationale: z.string(),
-      })
-    )
-    .default([]),
+  atsScore: z.coerce.number().min(0).max(100),
+  scoreBreakdown: z
+    .object({
+      keywords: z.coerce.number().min(0).max(25).default(15),
+      formatting: z.coerce.number().min(0).max(25).default(15),
+      impact: z.coerce.number().min(0).max(25).default(15),
+      clarity: z.coerce.number().min(0).max(25).default(15),
+    })
+    .default({ keywords: 15, formatting: 15, impact: 15, clarity: 15 }),
+  issues: z.array(issueItemSchema).default([]),
+  strengths: z.array(strengthItemSchema).default([]),
+  bulletRewrites: z.array(bulletRewriteItemSchema).default([]),
   keywordsPresent: z.array(z.string()).default([]),
   keywordsMissing: z.array(z.string()).default([]),
-  summary: z.string(),
+  summary: z.string().default(""),
 });
 
 function buildPrompt({ rawText, targetRole }) {
@@ -121,11 +173,30 @@ function buildPrompt({ rawText, targetRole }) {
       : "No specific target role was provided - assess for the role the candidate appears to be aiming for.",
     "",
     "Score the resume from 0-100 based on ATS readiness (keyword match, parseable formatting, quantified impact, clarity).",
-    "Return exactly 5 prioritized issues, 5 standout strengths, and 5-10 weak bullets rewritten to be stronger, quantified, and ATS-friendly.",
-    "Rewrites must preserve the original meaning. Each rewrite needs a one-line rationale.",
-    "Identify keywords clearly present and notable keywords missing for the apparent target role.",
-    "Be specific and evidence-based - cite phrasing from the resume in explanations.",
-    "Return only one valid JSON object. Do not wrap it in markdown or add commentary.",
+    "Identify 5 prioritized issues, 5 standout strengths, and 5-10 weak bullets rewritten to be stronger, quantified, and ATS-friendly.",
+    "Rewrites must preserve original meaning. Each rewrite needs a rationale.",
+    "Identify keywords clearly present and notable keywords missing for the target role.",
+    "Be specific and evidence-based.",
+    "",
+    "Format your response EXACTLY as a JSON object matching this schema structure:",
+    "{",
+    '  "atsScore": 85,',
+    '  "scoreBreakdown": { "keywords": 20, "formatting": 22, "impact": 21, "clarity": 22 },',
+    '  "issues": [',
+    '    { "title": "Issue title", "severity": "high", "explanation": "Why this is an issue", "fix": "How to fix" }',
+    "  ],",
+    '  "strengths": [',
+    '    { "title": "Strength title", "evidence": "Evidence from resume" }',
+    "  ],",
+    '  "bulletRewrites": [',
+    '    { "section": "Experience", "original": "Original text", "rewritten": "New text", "rationale": "Reason for change" }',
+    "  ],",
+    '  "keywordsPresent": ["Skill 1", "Skill 2"],',
+    '  "keywordsMissing": ["Skill 3", "Skill 4"],',
+    '  "summary": "Overall candidate summary paragraph."',
+    "}",
+    "",
+    "IMPORTANT: Return ONLY a single flat JSON object. Do NOT wrap under keys like 'analysis' or 'result'.",
     "",
     "RESUME TEXT:",
     "----------",
@@ -143,7 +214,8 @@ async function analyzeResume({ rawText, targetRole }) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const { parsed, usage } = await createJsonCompletion({ prompt, temperature: 0.4 });
-      const validated = analysisValidator.parse(parsed);
+      const targetData = unwrapObject(parsed, "atsScore");
+      const validated = analysisValidator.parse(targetData);
       return {
         analysis: validated,
         model: env.groqModel,
@@ -151,6 +223,7 @@ async function analyzeResume({ rawText, targetRole }) {
         responseTokens: usage.completion_tokens || 0,
       };
     } catch (err) {
+      console.error(`Analysis attempt ${attempt} failed:`, err.message);
       lastErr = err;
       if (attempt === 2) break;
     }
@@ -161,3 +234,4 @@ async function analyzeResume({ rawText, targetRole }) {
 }
 
 module.exports = { analyzeResume };
+

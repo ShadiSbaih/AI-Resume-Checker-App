@@ -12,6 +12,12 @@ const User = require("../models/User");
 
 const router = express.Router();
 
+function issueSession(res, user) {
+  const token = signToken({ sub: user._id.toString() });
+  res.cookie(env.cookieName, token, cookieOptions);
+}
+
+
 const registerSchema = z.object({
   name: z.string().trim().min(1).max(80),
   email: z.string().trim().toLowerCase().email(),

@@ -184,6 +184,7 @@ function buildPrompt(rawText) {
     "----------",
   ].join("\n");
 }
+
 const EMPTY = {
   basics: { name: "", title: "", location: "", email: "", phone: "", links: [] },
   summary: "",
@@ -195,6 +196,17 @@ const EMPTY = {
   languages: [],
   interests: [],
 };
+
+function unwrapObject(parsed, keyToCheck) {
+  if (!parsed || typeof parsed !== "object") return parsed;
+  if (keyToCheck in parsed) return parsed;
+  for (const k of Object.keys(parsed)) {
+    if (parsed[k] && typeof parsed[k] === "object" && keyToCheck in parsed[k]) {
+      return parsed[k];
+    }
+  }
+  return parsed;
+}
 
 async function parseResume(rawText) {
   if (!rawText?.trim()) return EMPTY;
@@ -209,7 +221,8 @@ async function parseResume(rawText) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const { parsed } = await createJsonCompletion({ prompt, temperature: 0.1 });
-      return validator.parse(parsed);
+      const targetData = unwrapObject(parsed, "basics");
+      return validator.parse(targetData);
     } catch (err) {
       if (attempt === 2) {
         console.error("Structured parse failed:", err.message);
