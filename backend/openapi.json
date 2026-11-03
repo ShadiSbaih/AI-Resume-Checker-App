@@ -1,0 +1,2414 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/profile": {
+      "patch": {
+        "operationId": "AuthController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/password": {
+      "patch": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/resumes": {
+      "post": {
+        "operationId": "ResumesController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      },
+      "get": {
+        "operationId": "ResumesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}": {
+      "get": {
+        "operationId": "ResumesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      },
+      "delete": {
+        "operationId": "ResumesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/versions/{versionId}": {
+      "get": {
+        "operationId": "ResumesController_getVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/export": {
+      "post": {
+        "operationId": "ResumesController_recordExport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportResumeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/analyze": {
+      "post": {
+        "operationId": "ResumesController_analyze",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeResumeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/analyses": {
+      "get": {
+        "operationId": "ResumesController_analyses",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/versions/{versionId}/analysis": {
+      "get": {
+        "operationId": "ResumesController_analysisForVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionAnalysisResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/rewrite": {
+      "post": {
+        "operationId": "ResumesController_rewrite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RewriteResumeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewriteResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/resumes/{id}/diff": {
+      "get": {
+        "operationId": "ResumesController_diff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "words",
+                "lines"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiffResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "operationId": "AnalyticsController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/insights": {
+      "get": {
+        "operationId": "AnalyticsController_insights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InsightsEmptyResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InsightsDataResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/versions": {
+      "get": {
+        "operationId": "AnalyticsController_versions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/history": {
+      "get": {
+        "operationId": "AnalyticsController_history",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "arr_token": []
+          }
+        ],
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "AI Resume Checker API",
+    "description": "API contract for the AI Resume Checker application",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "arr_token"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Shadi Sbaih",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UserEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "OkResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Shadi Sbaih",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "ResumeResponseDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "currentVersionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "latestVersionNumber": {
+            "type": "number"
+          },
+          "exportCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "userId",
+          "title",
+          "currentVersionId",
+          "latestVersionNumber",
+          "exportCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ResumeLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "ResumeBasicsResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeLinkResponseDto"
+            }
+          }
+        }
+      },
+      "ExperienceResponseDto": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "company",
+          "role",
+          "location",
+          "period",
+          "bullets"
+        ]
+      },
+      "EducationResponseDto": {
+        "type": "object",
+        "properties": {
+          "degree": {
+            "type": "string"
+          },
+          "school": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "degree",
+          "school",
+          "location",
+          "period",
+          "details"
+        ]
+      },
+      "ProjectResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tech": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeLinkResponseDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "tech",
+          "links"
+        ]
+      },
+      "CertificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "issuer",
+          "year"
+        ]
+      },
+      "ParsedSectionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "basics": {
+            "$ref": "#/components/schemas/ResumeBasicsResponseDto"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "experience": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExperienceResponseDto"
+            }
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EducationResponseDto"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectResponseDto"
+            }
+          },
+          "certifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificationResponseDto"
+            }
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "basics",
+          "summary",
+          "experience",
+          "education",
+          "skills",
+          "projects",
+          "certifications",
+          "languages",
+          "interests"
+        ]
+      },
+      "VersionResponseDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "rawText": {
+            "type": "string"
+          },
+          "parsedSections": {
+            "$ref": "#/components/schemas/ParsedSectionsResponseDto"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "rewrite"
+            ]
+          },
+          "parentVersionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "latestAnalysisId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "resumeId",
+          "versionNumber",
+          "label",
+          "parsedSections",
+          "sourceType",
+          "parentVersionId",
+          "latestAnalysisId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UploadMetaDto": {
+        "type": "object",
+        "properties": {
+          "numPages": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "numPages"
+        ]
+      },
+      "UploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "resume": {
+            "$ref": "#/components/schemas/ResumeResponseDto"
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionResponseDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/UploadMetaDto"
+          }
+        },
+        "required": [
+          "resume",
+          "version",
+          "meta"
+        ]
+      },
+      "ResumeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "resumes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeResponseDto"
+            }
+          }
+        },
+        "required": [
+          "resumes"
+        ]
+      },
+      "ResumeDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "resume": {
+            "$ref": "#/components/schemas/ResumeResponseDto"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "resume",
+          "versions"
+        ]
+      },
+      "VersionEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/VersionResponseDto"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "ExportResumeDto": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "versionId"
+        ]
+      },
+      "ExportResponseDto": {
+        "type": "object",
+        "properties": {
+          "exportCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "exportCount"
+        ]
+      },
+      "OkDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "AnalyzeResumeDto": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": "string"
+          },
+          "targetRole": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "ScoreBreakdownResponseDto": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "number"
+          },
+          "formatting": {
+            "type": "number"
+          },
+          "impact": {
+            "type": "number"
+          },
+          "clarity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "keywords",
+          "formatting",
+          "impact",
+          "clarity"
+        ]
+      },
+      "ResumeIssueResponseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "severity",
+          "explanation",
+          "fix"
+        ]
+      },
+      "ResumeStrengthResponseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "evidence"
+        ]
+      },
+      "BulletRewriteResponseDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "original": {
+            "type": "string"
+          },
+          "rewritten": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "section",
+          "original",
+          "rewritten",
+          "rationale"
+        ]
+      },
+      "AnalysisRecordResponseDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          },
+          "atsScore": {
+            "type": "number"
+          },
+          "scoreBreakdown": {
+            "$ref": "#/components/schemas/ScoreBreakdownResponseDto"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeIssueResponseDto"
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeStrengthResponseDto"
+            }
+          },
+          "bulletRewrites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulletRewriteResponseDto"
+            }
+          },
+          "keywordsPresent": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keywordsMissing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "promptTokens": {
+            "type": "number"
+          },
+          "responseTokens": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "userId",
+          "resumeId",
+          "versionId",
+          "atsScore",
+          "scoreBreakdown",
+          "issues",
+          "strengths",
+          "bulletRewrites",
+          "keywordsPresent",
+          "keywordsMissing",
+          "summary",
+          "model",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AnalysisResponseDto": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/AnalysisRecordResponseDto"
+          }
+        },
+        "required": [
+          "analysis"
+        ]
+      },
+      "AnalysesResponseDto": {
+        "type": "object",
+        "properties": {
+          "analyses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisRecordResponseDto"
+            }
+          }
+        },
+        "required": [
+          "analyses"
+        ]
+      },
+      "VersionAnalysisResponseDto": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisRecordResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "analysis"
+        ]
+      },
+      "RewriteResumeDto": {
+        "type": "object",
+        "properties": {
+          "analysisId": {
+            "type": "string"
+          },
+          "rewriteIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "analysisId"
+        ]
+      },
+      "RewriteResponseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/VersionResponseDto"
+          },
+          "appliedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "appliedCount"
+        ]
+      },
+      "DiffVersionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "versionNumber"
+        ]
+      },
+      "DiffPartDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "added": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "added",
+          "removed"
+        ]
+      },
+      "DiffSummaryDto": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number"
+          },
+          "removed": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "added",
+          "removed"
+        ]
+      },
+      "DiffResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/DiffVersionResponseDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/DiffVersionResponseDto"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiffPartDto"
+            }
+          },
+          "stats": {
+            "$ref": "#/components/schemas/DiffSummaryDto"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "parts",
+          "stats"
+        ]
+      },
+      "InsightResumeDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "latestVersionNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "_id",
+          "title",
+          "latestVersionNumber"
+        ]
+      },
+      "InsightsEmptyResponseDto": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "totalAnalyses": {
+            "type": "number",
+            "enum": [
+              0
+            ]
+          },
+          "resumes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightResumeDto"
+            }
+          }
+        },
+        "required": [
+          "empty",
+          "totalAnalyses",
+          "resumes"
+        ]
+      },
+      "BestScoreDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "resumeTitle": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "resumeId",
+          "resumeTitle",
+          "at"
+        ]
+      },
+      "ScoreTrendDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "resumeTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "score",
+          "resumeId",
+          "resumeTitle"
+        ]
+      },
+      "TopIssueDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "count",
+          "severity"
+        ]
+      },
+      "KeywordFrequencyDto": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "keyword",
+          "count"
+        ]
+      },
+      "ResumePerformanceDto": {
+        "type": "object",
+        "properties": {
+          "resumeId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "analysesCount": {
+            "type": "number"
+          },
+          "latestScore": {
+            "type": "number"
+          },
+          "bestScore": {
+            "type": "number"
+          },
+          "improvement": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "resumeId",
+          "title",
+          "analysesCount",
+          "latestScore",
+          "bestScore",
+          "improvement"
+        ]
+      },
+      "InsightsDataResponseDto": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "totalAnalyses": {
+            "type": "number"
+          },
+          "averageScore": {
+            "type": "number"
+          },
+          "bestScore": {
+            "$ref": "#/components/schemas/BestScoreDto"
+          },
+          "scoreTrend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreTrendDto"
+            }
+          },
+          "topIssues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopIssueDto"
+            }
+          },
+          "topMissingKeywords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeywordFrequencyDto"
+            }
+          },
+          "topPresentKeywords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeywordFrequencyDto"
+            }
+          },
+          "resumePerformance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumePerformanceDto"
+            }
+          }
+        },
+        "required": [
+          "empty",
+          "totalAnalyses",
+          "averageScore",
+          "bestScore",
+          "scoreTrend",
+          "topIssues",
+          "topMissingKeywords",
+          "topPresentKeywords",
+          "resumePerformance"
+        ]
+      },
+      "DashboardTotalsDto": {
+        "type": "object",
+        "properties": {
+          "resumes": {
+            "type": "number"
+          },
+          "rewrites": {
+            "type": "number"
+          },
+          "analyses": {
+            "type": "number"
+          },
+          "exports": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "resumes",
+          "rewrites",
+          "analyses",
+          "exports"
+        ]
+      },
+      "LatestResumeDto": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "latestVersionNumber": {
+            "type": "number"
+          },
+          "currentVersionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "title",
+          "latestVersionNumber",
+          "currentVersionId",
+          "updatedAt"
+        ]
+      },
+      "ScoreSeriesPointDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "versionId": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "score",
+          "versionId",
+          "at"
+        ]
+      },
+      "DashboardVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "delta": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "title",
+          "score",
+          "delta"
+        ]
+      },
+      "SparkPointDto": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "v"
+        ]
+      },
+      "ScoreKpiDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "delta": {
+            "type": "number",
+            "nullable": true
+          },
+          "spark": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SparkPointDto"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "delta",
+          "spark"
+        ]
+      },
+      "VersionsKpiDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "delta": {
+            "type": "number",
+            "nullable": true
+          },
+          "spark": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SparkPointDto"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "delta",
+          "spark"
+        ]
+      },
+      "CountKpiDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "delta": {
+            "type": "number",
+            "nullable": true
+          },
+          "spark": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SparkPointDto"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "delta",
+          "spark"
+        ]
+      },
+      "KeywordKpiDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "delta": {
+            "type": "number",
+            "nullable": true
+          },
+          "spark": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SparkPointDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "value",
+          "delta",
+          "spark",
+          "total"
+        ]
+      },
+      "DashboardKpiDto": {
+        "type": "object",
+        "properties": {
+          "atsScore": {
+            "$ref": "#/components/schemas/ScoreKpiDto"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/VersionsKpiDto"
+          },
+          "issuesIdentified": {
+            "$ref": "#/components/schemas/CountKpiDto"
+          },
+          "keywordsMatched": {
+            "$ref": "#/components/schemas/KeywordKpiDto"
+          }
+        },
+        "required": [
+          "atsScore",
+          "versions",
+          "issuesIdentified",
+          "keywordsMatched"
+        ]
+      },
+      "DashboardActivityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "analyze",
+              "rewrite"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "resumeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "subtitle",
+          "label",
+          "at",
+          "resumeId"
+        ]
+      },
+      "DashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/DashboardTotalsDto"
+          },
+          "latestResume": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LatestResumeDto"
+              }
+            ]
+          },
+          "scoreSeries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreSeriesPointDto"
+            }
+          },
+          "versionStack": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardVersionDto"
+            }
+          },
+          "kpi": {
+            "$ref": "#/components/schemas/DashboardKpiDto"
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardActivityDto"
+            }
+          }
+        },
+        "required": [
+          "totals",
+          "latestResume",
+          "scoreSeries",
+          "versionStack",
+          "kpi",
+          "activity"
+        ]
+      },
+      "ResumeVersionListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "type": "number"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "rewrite"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "resumeTitle": {
+            "type": "string"
+          },
+          "parentVersionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "versionNumber",
+          "sourceType",
+          "createdAt",
+          "score",
+          "resumeId",
+          "resumeTitle",
+          "parentVersionId"
+        ]
+      },
+      "VersionsTotalsDto": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "number"
+          },
+          "uploads": {
+            "type": "number"
+          },
+          "rewrites": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "all",
+          "uploads",
+          "rewrites"
+        ]
+      },
+      "VersionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeVersionListItemDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/VersionsTotalsDto"
+          }
+        },
+        "required": [
+          "versions",
+          "totals"
+        ]
+      },
+      "HistoryEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "analyze",
+              "rewrite"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "resumeTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "subtitle",
+          "label",
+          "at",
+          "resumeId",
+          "resumeTitle"
+        ]
+      },
+      "HistoryTotalsDto": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "number"
+          },
+          "upload": {
+            "type": "number"
+          },
+          "analyze": {
+            "type": "number"
+          },
+          "rewrite": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "all",
+          "upload",
+          "analyze",
+          "rewrite"
+        ]
+      },
+      "HistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEventDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/HistoryTotalsDto"
+          }
+        },
+        "required": [
+          "events",
+          "totals"
+        ]
+      },
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "uptime": {
+            "type": "number"
+          },
+          "db": {
+            "type": "string",
+            "enum": [
+              "disconnected",
+              "connected",
+              "connecting",
+              "disconnecting",
+              "unknown"
+            ]
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "uptime",
+          "db",
+          "timestamp"
+        ]
+      }
+    }
+  }
+}
